@@ -127,4 +127,4 @@ def save(path, G, stations, fault, **attrs):
 
 def load(path):
     with h5py.File(path, "r") as h:
-        return {k: h[k][:] for k in h} | {"attrs": dict(h.attrs)}
+        return dict({k: h[k][:] for k in h}, attrs=dict(h.attrs))

@@ -4,11 +4,11 @@ tensor at the centroid of each of the k*k sub-triangles, M = A [lambda (b.n) I +
 with lambda and mu at its depth; stations on z = 0, flat geometry in mesh x, y.
 
 usage: python pscmp.py MESH_DUMP FAULT_INFO_H5 STATIONS MODEL OUT_H5 [--stores=DIR] [--nsub=4]
-           [--delta=1] [--nworkers=16]
+           [--delta=1] [--nworkers=16] [--limit=N]
 
 MODEL: H (homogeneous, as tde.py) or L (crust over mantle, as PyLith's L). Needs pyrocko and the
 fomosto_psgrn2008a and fomosto_pscmp2008a programs on the PATH; builds the store in DIR/{MODEL}_d{delta}
-unless it is there.
+unless it is there. --limit=N: only the first N triangles, for a quick check.
 """
 
 import os
@@ -90,7 +90,7 @@ def main():
 
     # the sub-triangles of the triangles with an impulse vertex
     live = numpy.isin(fault.tri, fault.imp).any(axis=1)
-    tris = numpy.flatnonzero(live)
+    tris = numpy.flatnonzero(live)[:int(opts.get("limit", len(live)))]
     sub, w = fault.subtriangles(nsub)
     sub = sub[tris]  # triangles, k*k, 3, 3
     cen = sub.mean(axis=2)
