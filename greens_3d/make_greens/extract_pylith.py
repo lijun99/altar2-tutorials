@@ -17,7 +17,7 @@ dump, prefix, stations, model, out = sys.argv[1:]
 fault = Fault(dump, f"{prefix}-fault_slabtop_info.h5")
 st = Stations(stations)
 with h5py.File(f"{prefix}-gnss_stations.h5", "r") as h:
-    names = [s.decode().strip() for s in h["stations"][:]]
+    sxy = h["geometry/vertices"][:, :2]
     disp = h["vertex_fields/displacement"][:]  # impulses, stations, (x, y, z)
 with h5py.File(f"{prefix}-fault_slabtop.h5", "r") as h:
     fxyz = h["geometry/vertices"][:]
@@ -30,7 +30,8 @@ where = {k: i for i, k in enumerate(match(fault.vertices, fxyz))}
 col = numpy.array([where[k] for k in vert])
 if sorted(zip(col, comp)) != [(i, c) for i in range(len(fault.imp)) for c in (1, 2)]:
     raise ValueError("the impulses are not one per vertex and component")
-order = [names.index(s) for s in st.names]
+# by position: PyLith names colocated stations (e.g. cpxf, cpxx) alike
+order = match(numpy.c_[st.xy, numpy.zeros(len(st.xy))], numpy.c_[sxy, numpy.zeros(len(sxy))])
 G = numpy.empty((len(st.names), 3, len(fault.imp), 2))
 G[:, :, col, comp - 1] = (disp[:, order] / amp[:, None, None]).transpose(1, 2, 0)
 G = st.to_enu(G)
