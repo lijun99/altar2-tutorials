@@ -15,6 +15,9 @@ documentation is at [altar2.readthedocs.io](https://altar2.readthedocs.io).
 - Kinematic slip on a Slab2 slab, meshed by gmsh: the same synthetic on a real subduction geometry
   - [Step 1: the mesh and the synthetic data](kinematic_gmsh/step1_mesh.ipynb)
   - [Step 2: the Bayesian inversion with AlTar, with polar slips](kinematic_gmsh/step2_altar.ipynb)
+- Green's functions in a 3-D earth: Cascadia, with a stiff slab and a soft wedge
+  - [Step 1: Green's functions of a half space, a layered earth and a 3-D one, compared](greens_3d/step1_greens.ipynb)
+  - [Step 2: inverting with the wrong earth model](greens_3d/step2_altar.ipynb)
 
 ## Running them
 
@@ -31,6 +34,10 @@ python run.py --update        # in place, keeping the new outputs, which GitHub 
 
 The kinematic tutorial needs more: [CSI](https://github.com/jolivetr/csi), pyrocko and a Green's
 function store for step 1, and a GPU for step 2, whose inversion takes hours.
+
+The Green's functions tutorial reads its Green's functions from `greens_3d/data`; the recipe that
+makes them, with PyLith, PSCMP and TDEs, is in [greens_3d/make_greens](greens_3d/make_greens).
+Its step 2 needs AlTar's perturbation controller, in the develop branch.
 
 ## Adding a tutorial
 
