@@ -1,0 +1,52 @@
+;
+; (c) 2013-present parasim inc
+; (c) 2010-present california institute of technology
+; all rights reserved
+;
+
+; the static inversion of the synthetic GNSS data of step 2, with one of the Green's functions
+slipmodel:
+    model = altar.models.seismic.static
+    model:
+        ; the inputs written by step 2; pick the Green's functions with --slipmodel.model.green
+        case = results/input
+        green = static.gf.pylith_3D.h5
+        patches = 66
+
+        dataobs:
+            ; east, north and up at 324 stations
+            observations = 972
+            data_file = static.data.h5
+            ; the standard deviation of the noise, 5 mm
+            cd_std = 0.005
+
+        ; the left-lateral and the reverse slip of each basis node, in m, with gaussian priors
+        psets_list = [strikeslip, dipslip]
+        psets:
+            strikeslip = contiguous
+            strikeslip:
+                count = 66
+                prior = gaussian
+                prior.mean = 0
+                prior.sigma = 5
+            dipslip = contiguous
+            dipslip:
+                count = 66
+                prior = gaussian
+                prior.mean = 0
+                prior.sigma = 5
+
+    ; the posterior is gaussian: exact, independent samples by perturbation
+    controller = altar.bayesian.perturbation
+    controller:
+        archiver = altar.bayesian.h5recorder
+        archiver:
+            output_dir = results/pylith_3D
+
+    ; run configuration
+    job:
+        tasks = 1 ; number of tasks per host
+        gpus = 0  ; number of gpus per task
+        chains = 2**12 ; number of chains per task
+
+; end of file
