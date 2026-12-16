@@ -3,7 +3,7 @@ vertices that get slip impulses, and the 1-D layered material.
 
 usage: python prep_pylith.py MESH_DUMP STATIONS OUT [--few=N]
 
-MESH_DUMP is the npz from dump_mesh.py (vertices in mesh coordinates, m; top-surface and slab-top
+MESH_DUMP is the npz of dump_mesh.py (vertices in mesh coordinates, m; top-surface and slab-top
 triangles); STATIONS the list of name, longitude, latitude. With --few=N only N vertices, spread
 over the band, get impulses, for a timing run.
 """

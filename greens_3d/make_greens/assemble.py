@@ -1,13 +1,13 @@
 """The tutorial's data file: the fault, the stations, the slip basis, the Green's functions of each
 code and model in the basis, and vertex-level comparisons of the codes.
 
-usage: python assemble.py MESH_DUMP FAULT_INFO_H5 STATIONS GDIR OUT_H5 [--dy=50] [--dz=10]
+usage: python assemble.py MESH_DUMP FAULT_INFO_H5 STATIONS GDIR OUT_H5 [--dy=50] [--dz=10] [--ymax=250]
 
 GDIR holds the vertex-level G files {code}_{model}.h5 of tde.py, pscmp.py and extract_pylith.py.
 
 The basis: bilinear hat functions of y (mesh north, roughly along strike) and depth, on nodes every
-dy km and dz km; the slip at the impulse vertices is W m. A node whose hat functions sum to less than
-1 over the vertices is dropped.
+dy km and dz km, with |y| <= ymax km, away from the sides of PyLith's box; the slip at the impulse
+vertices is W m. A node whose hat functions sum to less than 1 over the vertices is dropped.
 
 OUT_H5:
   fault/xyz, fault/triangles   slab-top vertices (mesh coordinates, m) and triangles
@@ -46,6 +46,7 @@ def main():
     opts = dict(a[2:].split("=", 1) for a in sys.argv[1:] if a.startswith("--"))
     dump, info, stations, gdir, out = args
     dy, dz = float(opts.get("dy", 50)) * 1e3, float(opts.get("dz", 10)) * 1e3
+    ymax = float(opts.get("ymax", 250)) * 1e3
     fault = Fault(dump, info)
     st = Stations(stations)
     v = fault.vertices
@@ -54,7 +55,7 @@ def main():
     zk = numpy.arange(0, numpy.ceil(-v[:, 2].min() / dz) + 1) * dz
     W = (hat(v[:, 1], yk)[:, :, None] * hat(-v[:, 2], zk)[:, None, :]).reshape(len(v), -1)
     nodes = numpy.stack(numpy.meshgrid(yk, zk, indexing="ij"), -1).reshape(-1, 2)
-    keep = W.sum(0) >= 1
+    keep = (W.sum(0) >= 1) & (numpy.abs(nodes[:, 0]) <= ymax + 1)
     W, nodes = W[:, keep], nodes[keep]
     # the hat-function integrals: a third of the area of the triangles at each vertex
     a, b, c = (fault.xyz[fault.tri[:, k]] for k in range(3))
