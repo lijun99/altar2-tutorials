@@ -12,7 +12,11 @@ are:
 | **3D** | **L** with a stiff slab, 69 GPa, and a soft accretionary wedge at the trench, 29.4 GPa |
 
 The Green's functions come from three codes: triangular dislocations (TDE) for **H**, PSCMP for
-**H** and **L**, and PyLith's finite elements for all three.
+**H** and **L**, and PyLith's finite elements for all three. The slab is the example's, from smoothed
+Slab 1.0 contours. PyLith's mesh, with cells of about 10 km, has the topography and bathymetry at its
+top, while the half-space codes have a flat surface at sea level, so PyLith's difference from them
+comes from both its mesh and its topography. The materials are round values: this is a benchmark,
+not a model of Cascadia.
 
 ## The notebooks
 
