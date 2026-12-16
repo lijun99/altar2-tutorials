@@ -43,5 +43,6 @@ They are stored with their outputs.
 - Step 1 needs numpy, h5py and matplotlib, and takes seconds.
 - Step 2 needs AlTar 2 with the perturbation controller (`altar.bayesian.perturbation`, in the
   develop branch). It runs on a CPU, in seconds.
-- Remaking the Green's functions needs PyLith 4, pyrocko with PSGRN/PSCMP, and cuokada; the PyLith
-  runs take about an hour each on 16 cores. See [make_greens/README.md](make_greens/README.md).
+- Remaking the Green's functions needs PyLith 4, pyrocko with PSGRN/PSCMP, and
+  [cuokada](https://github.com/earthdef/cuOkada); the PyLith runs take about an hour each on 16
+  cores. See [make_greens/README.md](make_greens/README.md).
