@@ -1,0 +1,47 @@
+# Green's functions in a 3-D earth
+
+How much the Green's functions of a subduction zone depend on the earth model, and what using the
+wrong one does to a slip inversion. The fault is the slab top of PyLith's Cascadia example
+(`examples/subduction-3d`), the data are GNSS displacements at 324 stations, and the earth models
+are:
+
+| model | material |
+|---|---|
+| **H** | a homogeneous half space, μ = 48 GPa |
+| **L** | layered: a crust of 48 GPa above 30 km depth, a mantle of 58 GPa below |
+| **3D** | **L** with a stiff slab, 69 GPa, and a soft accretionary wedge at the trench, 29.4 GPa |
+
+The Green's functions come from three codes: triangular dislocations (TDE) for **H**, PSCMP for
+**H** and **L**, and PyLith's finite elements for all three.
+
+## The notebooks
+
+1. [step1_greens.ipynb](step1_greens.ipynb): the codes checked against each other, and the Green's
+   functions of the earth models compared, on the slab's vertices and on a coarse basis of 66 nodes.
+2. [step2_altar.ipynb](step2_altar.ipynb): a synthetic megathrust earthquake, its data made with
+   PyLith's **3D** model, inverted by AlTar with the Green's functions of each model and code; the
+   slip, potency, moment, centroid, fit and log evidence of each, against the truth.
+
+They are stored with their outputs.
+
+## The files
+
+- `data/greens.h5`: everything the notebooks read, 4 MB: the slab-top mesh (`fault/`), with the
+  rigidity on each side of the fault in each model (`fault/mu/`); the stations (`stations/`); the
+  basis, bilinear in along-strike distance (50 km) and depth (10 km), |y| ≤ 250 km
+  (`basis/nodes`, `basis/W`); the Green's functions on the basis, east, north and up at each
+  station for left-lateral and reverse slip at each node (`G/{code}_{model}`, 972 x 132); and the
+  vertex-level differences between pairs of them (`compare/`);
+- `static.pfg`: the static inversion of step 2, by AlTar's perturbation controller, with gaussian
+  priors; the runs choose the Green's functions on the command line;
+- `make_greens/`: the scripts and the [recipe](make_greens/README.md) that made `data/greens.h5`.
+
+`results/` is made by step 2, and is not in the repository.
+
+## Running them
+
+- Step 1 needs numpy, h5py and matplotlib, and takes seconds.
+- Step 2 needs AlTar 2 with the perturbation controller (`altar.bayesian.perturbation`, in the
+  develop branch). It runs on a CPU, in seconds.
+- Remaking the Green's functions needs PyLith 4, pyrocko with PSGRN/PSCMP, and cuokada; the PyLith
+  runs take about an hour each on 16 cores. See [make_greens/README.md](make_greens/README.md).
