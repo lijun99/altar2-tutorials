@@ -51,3 +51,41 @@ for m in H L 3D; do python gf3d/rigidity.py mesh_dump_dx10.npz $info output/matc
 fixes for the slab's buried edges: PETSc's `DMLabelGetValueIS` copying its values
 ([petsc#2023](https://gitlab.com/petsc/petsc/-/work_items/2023)), and `DMPlexLabelComplete` on the
 buried-edge label in PyLith's `FaultCohesive::createConstraints`.
+
+## The flat-top check
+
+PyLith's mesh has the topography and bathymetry at its top, the half-space codes a flat surface at sea
+level. To tell what of PyLith's difference from them is its mesh, [mesh_flat.py](mesh_flat.py) makes the
+same mesh with a flat top at sea level: the same slab below 5 km depth, extended up to sea level instead
+of the seafloor. `generate_gmsh.py` names the surfaces by their Gmsh tags, which a flat top changes, so
+`mesh_flat.py` finds them by their geometry (with `--topo`, it checks that against the original tags).
+
+```bash
+python gf3d/mesh_flat.py 10 --geometry --mark --generate --write --filename=input/mesh_tet_dx10_flat.msh
+python gf3d/dump_mesh.py input/mesh_tet_dx10_flat.msh mesh_dump_dx10_flat.npz
+python gf3d/prep_pylith.py mesh_dump_dx10_flat.npz gf3d/gnss_stations.txt gf3d_flat
+
+bash gf3d/run_pylith.sh H 15 gf3dflat gf3d/flat.cfg
+python gf3d/extract_pylith.py mesh_dump_dx10_flat.npz output/gf3dflat_H gf3d_flat/stations.txt H gf3d/G_flat/pylith_H.h5
+python gf3d/tde.py mesh_dump_dx10_flat.npz output/gf3dflat_H-fault_slabtop_info.h5 gf3d_flat/stations.txt \
+    gf3d/G_flat/tde_H.h5
+
+# G_topo holds the topography mesh's pylith_H.h5 and tde_H.h5
+cd gf3d && python compare_flat.py ../mesh_dump_dx10.npz ../output/gf3d_H-fault_slabtop_info.h5 stations.txt G_topo \
+    ../mesh_dump_dx10_flat.npz ../output/gf3dflat_H-fault_slabtop_info.h5 ../gf3d_flat/stations.txt G_flat
+```
+
+On this mesh PyLith crashed at 16 processes, inserting the cohesive cells, and ran at 15. The
+difference of the node Green's functions, |G_a − G_b| / |G_b|, median over the nodes of each depth row,
+reverse / left lateral:
+
+| | 0 km | 10 to 50 km |
+|---|---|---|
+| PyLith vs TDE, flat top: the mesh | 11 / 17 % | 8.2 / 8.5 % |
+| PyLith vs TDE, with topography (step 1) | 18 / 19 % | 8.2 / 8.3 % |
+| PyLith, with topography vs flat top | 27 / 26 % | 3.4 / 3.3 % |
+| TDE, fault to the seafloor vs to sea level | 33 / 32 % | 0.6 / 0.5 % |
+
+The difference is mostly PyLith's mesh. The last two rows differ so much at 0 km because the flat
+mesh's fault reaches up to sea level, past the seafloor; that cancels between PyLith and TDE on the same
+mesh. The 3 % at depth between PyLith's two runs is the topography and the remeshing together.
