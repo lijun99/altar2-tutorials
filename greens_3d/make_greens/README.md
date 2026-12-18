@@ -10,7 +10,7 @@ depth, in two directions, at 324 GNSS stations:
 |---|---|---|
 | `tde_H.h5` | [tde.py](tde.py): triangular dislocations, [cuokada](https://github.com/earthdef/cuOkada) | H |
 | `pscmp_H.h5`, `pscmp_L.h5` | [pscmp.py](pscmp.py): PSGRN/PSCMP through pyrocko's fomosto | H, L |
-| `pylith_H.h5`, `pylith_L.h5`, `pylith_3D.h5` | PyLith 4 `GreensFns`, [extract_pylith.py](extract_pylith.py) | H, L, 3D |
+| `pylith_H.h5`, `pylith_L.h5`, `pylith_3D.h5` | PyLith 5 `GreensFns`, [extract_pylith.py](extract_pylith.py) | H, L, 3D |
 
 All share [fault.py](fault.py): the slab top, its impulse vertices, PyLith's slip directions, and the
 file layout.

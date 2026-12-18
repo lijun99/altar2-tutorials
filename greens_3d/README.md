@@ -37,7 +37,7 @@ They are stored with their outputs.
   (`basis/nodes`, `basis/W`); the Green's functions on the basis, east, north and up at each
   station for left-lateral and reverse slip at each node (`G/{code}_{model}`, 972 x 132); and the
   vertex-level differences between pairs of them (`compare/`);
-- `static.pfg`: the static inversion of step 2, by AlTar's perturbation controller, with gaussian
+- `static.pfg`: the static inversion of step 2, by AlTar's perturbation controller, with Gaussian
   priors; the runs choose the Green's functions on the command line;
 - `make_greens/`: the scripts and the [recipe](make_greens/README.md) that made `data/greens.h5`.
 
@@ -48,6 +48,6 @@ They are stored with their outputs.
 - Step 1 needs numpy, h5py and matplotlib, and takes seconds.
 - Step 2 needs AlTar 2 with the perturbation controller (`altar.bayesian.perturbation`, in the
   develop branch). It runs on a CPU, in seconds.
-- Remaking the Green's functions needs PyLith 4, pyrocko with PSGRN/PSCMP, and
+- Remaking the Green's functions needs PyLith 5 (5.0.2 here), pyrocko with PSGRN/PSCMP, and
   [cuokada](https://github.com/earthdef/cuOkada); the PyLith runs take about an hour each on 16
   cores. See [make_greens/README.md](make_greens/README.md).

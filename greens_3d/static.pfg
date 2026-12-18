@@ -20,7 +20,7 @@ slipmodel:
             ; the standard deviation of the noise, 5 mm
             cd_std = 0.005
 
-        ; the left-lateral and the reverse slip of each basis node, in m, with gaussian priors
+        ; the left-lateral and the reverse slip of each basis node, in m, with Gaussian priors
         psets_list = [strikeslip, dipslip]
         psets:
             strikeslip = contiguous
@@ -36,7 +36,7 @@ slipmodel:
                 prior.mean = 0
                 prior.sigma = 5
 
-    ; the posterior is gaussian: exact, independent samples by perturbation
+    ; the posterior is Gaussian: exact, independent samples by perturbation
     controller = altar.bayesian.perturbation
     controller:
         archiver = altar.bayesian.h5recorder
