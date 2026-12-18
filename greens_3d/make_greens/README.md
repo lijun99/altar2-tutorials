@@ -89,3 +89,19 @@ reverse / left lateral:
 The difference is mostly PyLith's mesh. The last two rows differ so much at 0 km because the flat
 mesh's fault reaches up to sea level, past the seafloor; that cancels between PyLith and TDE on the same
 mesh. The 3 % at depth between PyLith's two runs is the topography and the remeshing together.
+
+## The sensitivity kernels
+
+The kernels of [step 3](../step3_cp.ipynb), $\partial G / \partial \ln \mu_i$ for the rigidity of each
+block of the mesh, crust, mantle, slab and wedge, by finite differences about model **L**: four more
+PyLith runs, each with one block's density, and so its shear and bulk moduli, times 1.1.
+
+```bash
+python gf3d/prep_kernels.py gf3d            # gf3d/mat_layered_up.spatialdb, gf3d/mat_L_{block}.cfg
+for b in crust mantle slab wedge; do
+    bash gf3d/run_pylith.sh L_$b 14
+    python gf3d/extract_pylith.py mesh_dump_dx10.npz output/gf3d_L_$b gf3d/stations.txt L_$b gf3d/G_kernels/pylith_L_$b.h5
+done
+ln -s ../G/pylith_L.h5 gf3d/G_kernels/pylith_L.h5
+cd gf3d && python kernels.py G_kernels greens.h5     # adds kernels/{block} to greens.h5
+```
