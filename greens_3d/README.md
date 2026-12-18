@@ -1,7 +1,7 @@
 # Green's functions in a 3-D earth
 
-How much the Green's functions of a subduction zone depend on the earth model, and what using the
-wrong one does to a slip inversion. The fault is the slab top of PyLith's Cascadia example
+How much the Green's functions of a subduction zone depend on the earth model, and how much that
+changes a slip inversion. The fault is the slab top of PyLith's Cascadia example
 (`examples/subduction-3d`), the data are GNSS displacements at 324 stations, and the earth models
 are:
 
