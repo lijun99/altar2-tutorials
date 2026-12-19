@@ -29,7 +29,8 @@ not a model of Cascadia.
 3. [step3_cp.ipynb](step3_cp.ipynb): the uncertainty of the Green's functions: PyLith's mesh error,
    measured in the half space and subtracted, and the earth model's, as a prediction covariance
    $C_p$ from PyLith's sensitivity kernels to the rigidity of each block; the inversions of step 2
-   with the half-space codes, without and with $C_p$.
+   with PyLith's corrected layered Green's functions and the half-space codes, without and with
+   $C_p$.
 
 They are stored with their outputs.
 
