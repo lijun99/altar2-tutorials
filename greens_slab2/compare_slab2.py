@@ -1,7 +1,7 @@
-"""Compare the two Slab2 meshes: PyLith-H against TDE-H on each, vertex by vertex; the lofted fault's
+"""Compare the two Slab2 meshes: PyLith-H against TDE-H on each, vertex by vertex; the contour surface's
 depth against the CFM triangles'; and the displacements of the same smooth slips on both.
 
-usage: python compare_slab2.py GEOMETRY_NPZ DIR
+usage: python compare_slab2.py GEOMETRY_NPZ DIR [--width=80:15]  (the test slips' widths along strike and in depth, km)
 
 DIR holds, per kind (contours, discrete), mesh/{kind}.npz and G/{kind}/{pylith_H,tde_H}.h5.
 """
@@ -15,7 +15,6 @@ import numpy
 BANDS = [(15, 25), (25, 35), (35, 45), (45, 55)]
 # smooth test slips: reverse slip, gaussian in along-strike y and depth, at three latitudes and two depths
 PATCHES = [(y, d) for y in (-300e3, 0.0, 300e3) for d in (25e3, 40e3)]
-WIDTH = (60e3, 8e3)
 
 
 def load(path):
@@ -45,7 +44,10 @@ def depth_of(xy, nodes, tri):
 
 
 def main():
-    geometry, root = sys.argv[1:]
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    opts = dict(a[2:].split("=", 1) for a in sys.argv[1:] if a.startswith("--"))
+    geometry, root = args
+    width = tuple(float(w) * 1e3 for w in opts.get("width", "80:15").split(":"))
     geo = numpy.load(geometry)
     G, shift = {}, {}
     for kind in ("contours", "discrete"):
@@ -74,9 +76,9 @@ def main():
 
     # the same smooth reverse slips on both meshes
     def slip(v, y, d):
-        return numpy.exp(-0.5 * ((v[:, 1] - y) / WIDTH[0]) ** 2 - 0.5 * ((-v[:, 2] - d) / WIDTH[1]) ** 2)
+        return numpy.exp(-0.5 * ((v[:, 1] - y) / width[0]) ** 2 - 0.5 * ((-v[:, 2] - d) / width[1]) ** 2)
 
-    print("smooth reverse slips (y, depth km): |u_a - u_b| / |u_b|")
+    print(f"smooth reverse slips (y, depth km), widths {width[0] / 1e3:g} and {width[1] / 1e3:g} km: |u_a - u_b| / |u_b|")
     print(f"  {'patch':>12s} {'PyLith vs TDE, 1':>17s} {'PyLith vs TDE, 2':>17s} {'PyLith 1 vs 2':>14s} {'TDE 1 vs 2':>11s}")
     for y, d in PATCHES:
         u = {}
