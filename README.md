@@ -18,6 +18,7 @@ documentation is at [altar2.readthedocs.io](https://altar2.readthedocs.io).
 - Green's functions in a 3-D earth: Cascadia, with a stiff slab and a soft wedge
   - [Step 1: Green's functions of a half space, a layered earth and a 3-D one, compared](greens_3d/step1_greens.ipynb)
   - [Step 2: inverting 3-D data with each earth model](greens_3d/step2_altar.ipynb)
+  - [Step 3: the uncertainty of the Green's functions, with C_p](greens_3d/step3_cp.ipynb)
 
 ## Running them
 

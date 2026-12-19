@@ -26,28 +26,35 @@ not a model of Cascadia.
 2. [step2_altar.ipynb](step2_altar.ipynb): a synthetic megathrust earthquake, its data made with
    PyLith's **3D** model, inverted by AlTar with the Green's functions of each model and code; the
    slip, potency, moment, centroid, fit and log evidence of each, against the truth.
+3. [step3_cp.ipynb](step3_cp.ipynb): the uncertainty of the Green's functions: PyLith's mesh error,
+   measured in the half space and subtracted, and the earth model's, as a prediction covariance
+   $C_p$ from PyLith's sensitivity kernels to the rigidity of each block; the inversions of step 2
+   with the half-space codes, without and with $C_p$.
 
 They are stored with their outputs.
 
 ## The files
 
-- `data/greens.h5`: everything the notebooks read, 4 MB: the slab-top mesh (`fault/`), with the
+- `data/greens.h5`: everything the notebooks read, 6 MB: the slab-top mesh (`fault/`), with the
   rigidity on each side of the fault in each model (`fault/mu/`); the stations (`stations/`); the
   basis, bilinear in along-strike distance (50 km) and depth (10 km), |y| ≤ 250 km
   (`basis/nodes`, `basis/W`); the Green's functions on the basis, east, north and up at each
   station for left-lateral and reverse slip at each node (`G/{code}_{model}`, 972 x 132); and the
-  vertex-level differences between pairs of them (`compare/`);
-- `static.pfg`: the static inversion of step 2, by AlTar's perturbation controller, with Gaussian
+  vertex-level differences between pairs of them (`compare/`); and the sensitivity kernels of
+  PyLith's layered Green's functions to the rigidity of each block (`kernels/{block}`, 972 x 132);
+- `static.pfg`: the static inversion of steps 2 and 3, by AlTar's perturbation controller, with Gaussian
   priors; the runs choose the Green's functions on the command line;
 - `make_greens/`: the scripts and the [recipe](make_greens/README.md) that made `data/greens.h5`.
 
-`results/` is made by step 2, and is not in the repository.
+`results/` is made by steps 2 and 3, and is not in the repository.
 
 ## Running them
 
 - Step 1 needs numpy, h5py and matplotlib, and takes seconds.
 - Step 2 needs AlTar 2 with the perturbation controller (`altar.bayesian.perturbation`, in the
   develop branch). It runs on a CPU, in seconds.
+- Step 3 also needs the adaptive $C_p$'s `damping` (`altar.models.cp.adaptive`, in the develop
+  branch). It runs on a CPU, in seconds.
 - Remaking the Green's functions needs PyLith 5 (5.0.2 here), pyrocko with PSGRN/PSCMP, and
   [cuokada](https://github.com/earthdef/cuOkada); the PyLith runs take about an hour each on 16
   cores. See [make_greens/README.md](make_greens/README.md).
