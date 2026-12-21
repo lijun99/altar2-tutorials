@@ -48,7 +48,12 @@ both: 20 km cells resolve smooth slip, not slip at one vertex.
 ## Known problems
 
 - Slab2's last row, 50.05° N, is cut off at depth; `geometry_slab2.py` stops at 50.0° N.
-- With PyLith's development version, inserting the buried fault fails ("Invalid cohesive label") at
-  some process counts and not at others, for both options, and the direction of the fault normal
-  changes with the process count too. Both run at 8 processes, the default of `run_all.sh`;
-  `make_greens` refuses a normal pointing down.
+- PyLith's development version fails to insert a buried fault ("Invalid cohesive label") at some
+  process counts and not at others, for both options; releases 5.0.0-5.0.2 have the same code. The
+  causes are in PETSc's `DMPlexLabelCohesiveComplete` and in PyLith's
+  `TopologyOps::updateCohesiveLabel`. The PyLith fix is on branch
+  [`fix-buried-edges`](https://github.com/lijun99/pylith/tree/fix-buried-edges); the PETSc fix is
+  not yet public. With both fixes, both options insert the fault at 1, 2, 4, 8 and 12 processes, and
+  the Green's functions at 8 and 12 processes agree to 6e-8.
+- The direction of the fault normal depends on the mesh and the process count; `make_greens`
+  refuses a normal pointing down.

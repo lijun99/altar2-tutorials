@@ -1,6 +1,6 @@
 #!/bin/bash
 # both Slab2 meshes, model H: PyLith (option 1; option 2 if missing), extraction, TDE, the comparison
-# run_all.sh NP GPU (NP 8: the buried-edge split fails at some process counts), from the work directory; MAKE_GREENS points at greens_3d/make_greens
+# run_all.sh NP GPU, from the work directory; MAKE_GREENS points at greens_3d/make_greens
 np=${1:-8} gpu=${2:-3}
 here=$(pwd)
 for k in contours discrete; do
