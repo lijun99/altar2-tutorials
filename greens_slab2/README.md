@@ -51,9 +51,10 @@ both: 20 km cells resolve smooth slip, not slip at one vertex.
 - PyLith's development version fails to insert a buried fault ("Invalid cohesive label") at some
   process counts and not at others, for both options; releases 5.0.0-5.0.2 have the same code. The
   causes are in PETSc's `DMPlexLabelCohesiveComplete` and in PyLith's
-  `TopologyOps::updateCohesiveLabel`. The PyLith fix is on branch
-  [`fix-buried-edges`](https://github.com/lijun99/pylith/tree/fix-buried-edges); the PETSc fix is
-  not yet public. With both fixes, both options insert the fault at 1, 2, 4, 8 and 12 processes, and
-  the Green's functions at 8 and 12 processes agree to 6e-8.
+  `TopologyOps::updateCohesiveLabel`. The fixes are on the branches
+  [`fix-buried-edges`](https://github.com/lijun99/pylith/tree/fix-buried-edges) of PyLith and
+  [`plex-buried-edges`](https://github.com/lijun99/petsc/tree/plex-buried-edges) of PETSc. With both
+  fixes, both options insert the fault at 1, 2, 4, 8 and 12 processes, and the Green's functions at
+  8 and 12 processes agree to 6e-8.
 - The direction of the fault normal depends on the mesh and the process count; `make_greens`
   refuses a normal pointing down.
