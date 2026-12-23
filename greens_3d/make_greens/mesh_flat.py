@@ -74,17 +74,23 @@ NAMES = ["surface_east", "surface_west", "surface_west_no_slab", "surface_north"
          "surface_north_no_slab_splay", "surface_south", "surface_south_no_slab", "surface_south_no_slab_splay",
          "surface_top", "surface_bottom", "slab_top", "slab_bottom", "slab_top_patch", "surface_splay"]
 
-if "--topo" in sys.argv:
-    sys.argv.remove("--topo")
-else:
-    flat = "etopo_flat_local.nc"
-    with netCDF4.Dataset(App.FILENAME_LOCALDEM) as src, netCDF4.Dataset(flat, "w") as dst:
-        for name, dim in src.dimensions.items():
-            dst.createDimension(name, len(dim))
-        for name, var in src.variables.items():
-            out = dst.createVariable(name, var.datatype, var.dimensions)
-            out.setncatts({k: var.getncattr(k) for k in var.ncattrs()})
-            out[...] = numpy.zeros(var.shape) if name == "data" else var[...]
-    App.FILENAME_LOCALDEM = flat
-App.DX_MIN = float(sys.argv.pop(1)) * App.KM
-App().main()
+
+def main():
+    if "--topo" in sys.argv:
+        sys.argv.remove("--topo")
+    else:
+        flat = "etopo_flat_local.nc"
+        with netCDF4.Dataset(App.FILENAME_LOCALDEM) as src, netCDF4.Dataset(flat, "w") as dst:
+            for name, dim in src.dimensions.items():
+                dst.createDimension(name, len(dim))
+            for name, var in src.variables.items():
+                out = dst.createVariable(name, var.datatype, var.dimensions)
+                out.setncatts({k: var.getncattr(k) for k in var.ncattrs()})
+                out[...] = numpy.zeros(var.shape) if name == "data" else var[...]
+        App.FILENAME_LOCALDEM = flat
+    App.DX_MIN = float(sys.argv.pop(1)) * App.KM
+    App().main()
+
+
+if __name__ == "__main__":
+    main()
