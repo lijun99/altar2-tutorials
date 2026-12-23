@@ -1,11 +1,12 @@
 """The sensitivity kernels of the node Green's functions to the rigidity of each block, for C_p.
 
 usage: python kernels.py GDIR GREENS_H5 [--ref=pylith_L] [--step=0.1] [--blocks=crust,mantle,slab,wedge]
+                         [--group=kernels]
 
 GDIR holds the vertex-level REF.h5 and, per block, REF_{block}.h5, the run with that block's rigidity
 times 1 + step (prep_kernels.py). They go to the nodes with GREENS_H5's basis, as assemble.py's G, and
 K_block = (G_block - G_ref) / step, the change of G per relative change of the block's rigidity, is
-added to GREENS_H5 as kernels/{block}, (observations, parameters).
+added to GREENS_H5 as GROUP/{block}, (observations, parameters): kernels about L, kernels3D about 3D.
 """
 
 import os
@@ -23,6 +24,7 @@ def main():
     gdir, greens = args
     ref, step = opts.get("ref", "pylith_L"), float(opts.get("step", 0.1))
     blocks = opts.get("blocks", "crust,mantle,slab,wedge").split(",")
+    group = opts.get("group", "kernels")
     with h5py.File(greens, "r") as h:
         W = h["basis/W"][:]
         names = h["stations/names"][:].astype(str)
@@ -43,12 +45,12 @@ def main():
             rel = numpy.linalg.norm(K * step, axis=0) / numpy.linalg.norm(G0, axis=0)
             print(f"{block:7s}: |dG| / |G| for a {step:g} change, median {numpy.median(rel):.4f}, "
                   f"largest {rel.max():.4f}")
-            if f"kernels/{block}" in h:
-                del h[f"kernels/{block}"]
-            h.create_dataset(f"kernels/{block}", data=K.astype("f4"), compression="gzip", shuffle=True)
-        h["kernels"].attrs["ref"] = ref
-        h["kernels"].attrs["step"] = step
-        h["kernels"].attrs["blocks"] = ",".join(blocks)
+            if f"{group}/{block}" in h:
+                del h[f"{group}/{block}"]
+            h.create_dataset(f"{group}/{block}", data=K.astype("f4"), compression="gzip", shuffle=True)
+        h[group].attrs["ref"] = ref
+        h[group].attrs["step"] = step
+        h[group].attrs["blocks"] = ",".join(blocks)
 
 
 if __name__ == "__main__":
