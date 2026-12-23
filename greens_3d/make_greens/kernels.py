@@ -1,12 +1,13 @@
 """The sensitivity kernels of the node Green's functions to the rigidity of each block, for C_p.
 
 usage: python kernels.py GDIR GREENS_H5 [--ref=pylith_L] [--step=0.1] [--blocks=crust,mantle,slab,wedge]
-                         [--group=kernels]
+                         [--group=kernels] [--add=NAME,...]
 
 GDIR holds the vertex-level REF.h5 and, per block, REF_{block}.h5, the run with that block's rigidity
 times 1 + step (prep_kernels.py). They go to the nodes with GREENS_H5's basis, as assemble.py's G, and
 K_block = (G_block - G_ref) / step, the change of G per relative change of the block's rigidity, is
 added to GREENS_H5 as GROUP/{block}, (observations, parameters): kernels about L, kernels3D about 3D.
+With --add, GDIR/NAME.h5 also goes to the nodes, as GREENS_H5's G/NAME.
 """
 
 import os
@@ -25,6 +26,7 @@ def main():
     ref, step = opts.get("ref", "pylith_L"), float(opts.get("step", 0.1))
     blocks = opts.get("blocks", "crust,mantle,slab,wedge").split(",")
     group = opts.get("group", "kernels")
+    add = [n for n in opts.get("add", "").split(",") if n]
     with h5py.File(greens, "r") as h:
         W = h["basis/W"][:]
         names = h["stations/names"][:].astype(str)
@@ -51,6 +53,12 @@ def main():
         h[group].attrs["ref"] = ref
         h[group].attrs["step"] = step
         h[group].attrs["blocks"] = ",".join(blocks)
+        for name in add:
+            g = node_G(name)
+            if f"G/{name}" in h:
+                del h[f"G/{name}"]
+            h.create_dataset(f"G/{name}", data=g.astype("f4"), compression="gzip", shuffle=True)
+            print(f"G/{name}: |G - G_ref| / |G_ref| {numpy.linalg.norm(g - G0) / numpy.linalg.norm(G0):.4f}")
 
 
 if __name__ == "__main__":
