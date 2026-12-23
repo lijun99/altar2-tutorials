@@ -105,3 +105,16 @@ done
 ln -s ../G/pylith_L.h5 gf3d/G_kernels/pylith_L.h5
 cd gf3d && python kernels.py G_kernels greens.h5     # adds kernels/{block} to greens.h5
 ```
+
+For [step 4](../step4_cp3d.ipynb), the kernels about model **3D**, from the same changes of the stock
+blocks' materials, and the perturbed earth, the **3D** model with other rigidities; the **3D** run
+again too, with the PyLith and PETSc of the kernel runs (it matches the first to 1e-7):
+
+```bash
+python gf3d/prep_kernels.py gf3d --model=3D --truth=crust:0.85,mantle:1.1,slab:1.2,wedge:0.75
+for m in 3D 3D_crust 3D_mantle 3D_slab 3D_wedge 3D_true; do
+    bash gf3d/run_pylith.sh $m 14 gf3dk
+    python gf3d/extract_pylith.py mesh_dump_dx10.npz output/gf3dk_$m gf3d/stations.txt $m gf3d/G_kernels3D/pylith_$m.h5
+done
+cd gf3d && python kernels.py G_kernels3D greens.h5 --ref=pylith_3D --group=kernels3D --add=pylith_3D_true
+```
