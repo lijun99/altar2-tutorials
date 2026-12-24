@@ -20,6 +20,7 @@ documentation is at [altar2.readthedocs.io](https://altar2.readthedocs.io).
   - [Step 2: inverting 3-D data with each earth model](greens_3d/step2_altar.ipynb)
   - [Step 3: the uncertainty of the Green's functions, with C_p](greens_3d/step3_cp.ipynb)
   - [Step 4: when the 3-D model is wrong, with C_p from its kernels](greens_3d/step4_cp3d.ipynb)
+  - [Step 5: when the slab is wrong, Slab2's slab in the 3-D model](greens_3d/step5_slab2.ipynb)
 
 ## Running them
 

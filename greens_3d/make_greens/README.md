@@ -118,3 +118,35 @@ for m in 3D 3D_crust 3D_mantle 3D_slab 3D_wedge 3D_true; do
 done
 cd gf3d && python kernels.py G_kernels3D greens.h5 --ref=pylith_3D --group=kernels3D --add=pylith_3D_true
 ```
+
+## The Slab2 earth
+
+For [step 5](../step5_slab2.ipynb), the mesh with Slab2's slab instead of the example's.
+[contours_slab2.py](contours_slab2.py) writes Slab2's depth contours, rows every 0.1° from 40.5 to
+49.95° N, in the format of the example's `cas_contours_dep.in.txt.gz`, and
+[mesh_slab2.py](mesh_slab2.py) builds the mesh from them as `generate_gmsh.py` builds it from the
+example's: the slab top, its up-dip extension, the 50 km thick slab and the splay fault. Its surfaces
+are found by geometry, as [mesh_flat.py](mesh_flat.py) finds them. Two limits of `generate_gmsh.py`:
+Gmsh fails to fill a surface through Slab2's contours below 80 km, so they stop there, against the
+example's 100 km; and its smoothing of the strike needs a third of the top contour's points to be even
+(96 points here). [other_mesh.py](other_mesh.py) puts the Green's functions of the other slab on the
+tutorial's nodes, with the same hat functions of y and depth.
+
+```bash
+python gf3d/contours_slab2.py cas_slab2_dep_02.24.18.xyz gf3d/cas_contours_slab2.txt.gz --depths=5:80:5
+python gf3d/mesh_slab2.py 10 gf3d/cas_contours_slab2.txt.gz --geometry --mark --generate --write \
+    --filename=input/mesh_tet_dx10_slab2.msh
+python gf3d/dump_mesh.py input/mesh_tet_dx10_slab2.msh mesh_dump_dx10_slab2.npz
+python gf3d/prep_pylith.py mesh_dump_dx10_slab2.npz gf3d/gnss_stations.txt gf3d_slab2
+
+# gf3d/slab2.cfg: the mesh, stations and impulses of gf3d_slab2/, after the material
+for m in 3D 3D_true; do
+    bash gf3d/run_pylith.sh $m 14 gf3dslab2 gf3d/slab2.cfg
+    python gf3d/extract_pylith.py mesh_dump_dx10_slab2.npz output/gf3dslab2_$m gf3d_slab2/stations.txt $m \
+        gf3d/G_slab2/pylith_$m.h5
+done
+cd gf3d && python other_mesh.py ../mesh_dump_dx10_slab2.npz ../output/gf3dslab2_3D-fault_slabtop_info.h5 G_slab2 \
+    greens.h5 slab2
+```
+
+`cas_slab2_dep_02.24.18.xyz` is Slab2's Cascadia depth grid (Hayes et al., 2018), from the USGS.

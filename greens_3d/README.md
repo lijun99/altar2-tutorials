@@ -34,12 +34,15 @@ not a model of Cascadia.
 4. [step4_cp3d.ipynb](step4_cp3d.ipynb): the 3-D model itself wrong: data from a 3-D earth with
    other rigidities in its blocks, inverted with the nominal **3D** model, without $C_p$ and with
    $C_p$ from the kernels about **3D** or about **L**.
+5. [step5_slab2.ipynb](step5_slab2.ipynb): the slab wrong: data from the **3D** model with Slab2's
+   slab instead of the example's, with the nominal rigidities and with step 4's, inverted with the
+   nominal **3D** model, without and with $C_p$ from the rigidity kernels.
 
 They are stored with their outputs.
 
 ## The files
 
-- `data/greens.h5`: everything the notebooks read, 8 MB: the slab-top mesh (`fault/`), with the
+- `data/greens.h5`: everything the notebooks read, 10 MB: the slab-top mesh (`fault/`), with the
   rigidity on each side of the fault in each model (`fault/mu/`); the stations (`stations/`); the
   basis, bilinear in along-strike distance (50 km) and depth (10 km), |y| ≤ 250 km
   (`basis/nodes`, `basis/W`); the Green's functions on the basis, east, north and up at each
@@ -47,19 +50,21 @@ They are stored with their outputs.
   vertex-level differences between pairs of them (`compare/`); and the sensitivity kernels of
   PyLith's layered and 3-D Green's functions to the rigidity of each block (`kernels/{block}`,
   `kernels3D/{block}`, 972 x 132), and the Green's functions of step 4's perturbed earth
-  (`G/pylith_3D_true`);
-- `static.pfg`: the static inversion of steps 2 to 4, by AlTar's perturbation controller, with Gaussian
+  (`G/pylith_3D_true`); and those of step 5's slab, Slab2's, on the same nodes
+  (`G/pylith_3D_slab2`, `G/pylith_3D_true_slab2`), with its impulse vertices, their areas and its
+  basis (`mesh_slab2/`);
+- `static.pfg`: the static inversion of steps 2 to 5, by AlTar's perturbation controller, with Gaussian
   priors; the runs choose the Green's functions on the command line;
 - `make_greens/`: the scripts and the [recipe](make_greens/README.md) that made `data/greens.h5`.
 
-`results/` is made by steps 2 to 4, and is not in the repository.
+`results/` is made by steps 2 to 5, and is not in the repository.
 
 ## Running them
 
 - Step 1 needs numpy, h5py and matplotlib, and takes seconds.
 - Step 2 needs AlTar 2 with the perturbation controller (`altar.bayesian.perturbation`, in the
   develop branch). It runs on a CPU, in seconds.
-- Steps 3 and 4 also need the adaptive $C_p$'s `damping` (`altar.models.cp.adaptive`, in the develop
+- Steps 3 to 5 also need the adaptive $C_p$'s `damping` (`altar.models.cp.adaptive`, in the develop
   branch). They run on a CPU, in seconds.
 - Remaking the Green's functions needs PyLith 5 (5.0.2 here), pyrocko with PSGRN/PSCMP, and
   [cuokada](https://github.com/earthdef/cuOkada); the PyLith runs take about an hour each on 16
